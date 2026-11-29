@@ -35,7 +35,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract KEENART
-        run: run: unzip -q KEENART-FIXED.zip -d source
+        run: unzip -q KEENART-FIXED.zip -d source
       - name: Find Android project
         run: find source -name settings.gradle -o -name settings.gradle.kts
 
