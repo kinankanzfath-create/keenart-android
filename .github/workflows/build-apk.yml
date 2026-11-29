@@ -3,37 +3,47 @@ name: Build KEENART APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Ambil proyek
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Siapkan Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Siapkan Android SDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Ekstrak proyek KEENART
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract KEENART
+        run: unzip -q KEENART-Android-Floating-CloudBuild.zip -d source
+
+      - name: Find Android project
+        run: find source -name settings.gradle -o -name settings.gradle.kts
+
+      - name: Build APK
         run: |
-          unzip -q KEENART-Android-Floating-CloudBuild.zip -d extracted
-          cd extracted/KEENART-Android
+          PROJECT_DIR=$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          echo "Project directory: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
-      - name: Simpan APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: KEENART-debug-APK
-          path: extracted/KEENART-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/app/build/outputs/apk/debug/*.apk
